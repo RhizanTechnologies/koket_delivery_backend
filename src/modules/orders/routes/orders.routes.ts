@@ -8,20 +8,25 @@ import {
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import os from "os";
 import {
   authenticate,
   authorize,
 } from "../../../core/middlewares/auth.middleware";
 
-// Ensure temp directory exists for file uploads
-const tempDir = path.join(process.cwd(), "temp");
-if (!fs.existsSync(tempDir)) {
-  fs.mkdirSync(tempDir, { recursive: true });
-}
+// Use OS temp directory (writable in serverless environments like Vercel)
+const tempDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), "koket-temp")
+  : path.join(process.cwd(), "temp");
 
 // Configure multer storage for order payment proofs
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, tempDir),
+  destination: (_req, _file, cb) => {
+    if (!fs.existsSync(tempDir)) {
+      fs.mkdirSync(tempDir, { recursive: true });
+    }
+    cb(null, tempDir);
+  },
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname) || "";
     const name = `${Date.now()}-${Math.random()

@@ -4,6 +4,7 @@ import {
 } from "./../repositories/orders.repository";
 import path from "path";
 import fs from "fs";
+import os from "os";
 import {
   CreateOrderItemDTO,
   CreateOrderWithFileDTO,
@@ -26,8 +27,10 @@ export class OrdersService {
   }
 
   async createOrder(data: CreateOrderWithFileDTO): Promise<OrderResponseDTO> {
-    // Use project root uploads folder
-    const uploadDir = path.join(process.cwd(), "uploads/orders");
+    const baseUploadDir = process.env.VERCEL
+      ? path.join(os.tmpdir(), "uploads")
+      : path.join(process.cwd(), "uploads");
+    const uploadDir = path.join(baseUploadDir, "orders");
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }

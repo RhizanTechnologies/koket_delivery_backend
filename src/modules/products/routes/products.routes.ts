@@ -1,6 +1,8 @@
 import { Router } from "express";
 import multer from "multer";
 import path from "path";
+import fs from "fs";
+import os from "os";
 import { ProductController } from "../controllers/products.controller";
 import {
   authenticate,
@@ -8,7 +10,15 @@ import {
 } from "../../../core/middlewares/auth.middleware";
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, "uploads/products"),
+  destination: (_req, _file, cb) => {
+    const uploadDir = process.env.VERCEL
+      ? path.join(os.tmpdir(), "uploads", "products")
+      : "uploads/products";
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    cb(null, uploadDir);
+  },
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname) || "";
     const name = `${Date.now()}-${Math.random()

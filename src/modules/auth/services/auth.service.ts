@@ -20,9 +20,11 @@ class AuthService {
   private googleClient: Client | undefined;
   // store PKCE code_verifier per state value
   private codeVerifierStore: Map<string, string> = new Map();
-  private redirectUri: string = process.env.GOOGLE_REDIRECT_URI!;
-  private accessSecret: string = process.env.JWT_ACCESS_SECRET!;
-  private refreshSecret: string = process.env.JWT_REFRESH_SECRET!;
+  private redirectUri: string = process.env.GOOGLE_REDIRECT_URI || "";
+  private accessSecret: string =
+    process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || "your_jwt_secret";
+  private refreshSecret: string =
+    process.env.JWT_REFRESH_SECRET || "your_jwt_refresh_secret";
 
   private async getGoogleClient(): Promise<Client> {
     if (!this.googleClient) {

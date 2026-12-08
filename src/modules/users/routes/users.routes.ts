@@ -2,6 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import os from "os";
 import { UserController } from "../controllers/users.controller";
 import {
   authenticate,
@@ -11,7 +12,9 @@ import {
 // Configure multer storage for profile images
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    const uploadDir = "uploads/profiles";
+    const uploadDir = process.env.VERCEL
+      ? path.join(os.tmpdir(), "uploads", "profiles")
+      : "uploads/profiles";
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
